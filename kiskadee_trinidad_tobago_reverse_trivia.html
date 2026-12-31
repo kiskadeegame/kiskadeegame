@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiskadee — T&amp;T Reverse Trivia</title>
+  <!-- Open Graph Meta Tags for WhatsApp / Social Previews -->
+  <meta property="og:title" content="Kiskadee — T&amp;T Reverse Trivia" />
+  <meta property="og:description" content="Pick the rarest valid Trinidad &amp; Tobago answer. Can you hit 42/42?" />
+  <meta property="og:type" content="website" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Fredoka', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            tealDeep: '#0B3A2C',
+            tealMid: '#15543E',
+            tealLight: '#1F7A59',
+            goldWarm: '#F5B700',
+            goldSoft: '#FFE27A',
+            coralRed: '#D92B3A',
+            coralSoft: '#FF5C6A',
+            sandBg: '#FAF6EE',
+            sandCard: '#FFFDF8',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.38s ease-in-out;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .kiskadee-bob {
+      animation: bob 2.2s ease-in-out infinite;
+    }
+    @keyframes pulsePin {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.65); opacity: 0; }
+    }
+    .pin-pulse {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: pulsePin 1.9s ease-out infinite;
+    }
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(217, 43, 58, 0.65); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(217, 43, 58, 0); }
+    }
+    .timer-urgent {
+      animation: timerPulse 0.9s ease-in-out infinite;
+    }
+    #traveler-group {
+      transition: transform 0.9s cubic-bezier(0.34, 1.32, 0.64, 1);
+    }
+    .bg-tropical {
+      background-color: #0B3A2C;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(245, 183, 0, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 88% 12%, rgba(217, 43, 58, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 50% 96%, rgba(31, 122, 89, 0.32) 0%, transparent 52%);
+    }
+  </style>
+</head>
+<body class="bg-tropical min-h-screen text-slate-900 font-sans antialiased flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-medium shadow-2xl border border-white/15 opacity-0 pointer-events-none transition-opacity duration-200 flex items-center gap-2">
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg">Copied!</span>
+  </div>
+
+  <!-- Header -->
+  <header class="w-full max-w-2xl mx-auto px-4 pt-5 pb-3 flex items-center justify-between gap-2">
+    <button onclick="goHome()" class="flex items-center gap-2.5 group focus:outline-none">
+      <div id="header-mascot" class="w-11 h-11 rounded-2xl bg-goldWarm shadow-lg flex items-center justify-center ring-2 ring-white/25 group-hover:scale-105 transition-transform p-1"></div>
+      <div class="text-left">
+        <h1 class="font-display text-2xl font-bold tracking-tight text-white leading-none">Kiskadee</h1>
+        <p class="text-[11px] font-medium text-goldSoft/90 tracking-wide uppercase">T&amp;T Reverse Trivia</p>
+      </div>
+    </button>
+
+    <div class="flex items-center gap-2">
+      <!-- Live 2:00 Countdown Timer Pill (shown during game) -->
+      <div id="timer-pill" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-600 text-white font-display font-bold text-sm shadow-lg border border-white/25 transition-colors duration-300">
+        <span>⏱️</span>
+        <span id="timer-text" class="tabular-nums tracking-wide">2:00</span>
+      </div>
+
+      <button onclick="toggleRulesModal(true)" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold backdrop-blur-sm border border-white/15 transition">
+        Scoring
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-4 pb-10 flex flex-col justify-center">
+
+    <!-- ==================== INTRO SCREEN ==================== -->
+    <section id="screen-intro" class="animate-fade-up">
+      <div class="bg-sandBg rounded-3xl shadow-2xl overflow-hidden border border-white/40">
+        <div class="h-2.5 w-full bg-gradient-to-r from-coralRed via-goldWarm to-tealLight"></div>
+        <div class="p-6 sm:p-8 text-center">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tealDeep/10 text-tealDeep text-xs font-bold uppercase tracking-wider mb-4">
+            <span>🇹🇹</span> Daily Journey • 7 Stops • 2 Minutes
+          </div>
+
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-tealDeep mb-3">
+            Think Rare, Travel Far
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base max-w-md mx-auto leading-relaxed mb-6">
+            Guide your Kiskadee bird across 7 iconic spots in Trinidad &amp; Tobago before the <strong class="text-coralRed">2-minute timer</strong> runs out. Pick the <strong class="text-tealDeep">most obscure valid answer</strong> at each stop. <strong class="text-coralRed">Higher score wins!</strong>
+          </p>
+
+          <!-- 6-1 Animal SVG Tier Grid -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 mb-6 text-left">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3 text-center">
+              Wildlife Rarity Scale (6 pts = Rarest / Best • 1 pt = Most Common)
+            </p>
+            <div id="intro-tier-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <button onclick="startGame()" class="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-coralRed to-coralSoft hover:from-red-600 hover:to-coralRed text-white font-display font-bold text-lg shadow-lg shadow-coralRed/30 active:scale-[0.98] transition-all">
+            Start the Journey →
+          </button>
+          <p class="text-xs text-slate-400 mt-3">Typo-friendly fuzzy matching • Valid answers only</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <section id="screen-game" class="hidden space-y-4">
+      <!-- Travel Map Card -->
+      <div class="bg-tealDeep/80 backdrop-blur-md rounded-3xl p-3.5 sm:p-4 border border-white/15 shadow-xl">
+        <div class="flex items-center justify-between text-white px-1 mb-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="stop-badge" class="px-2.5 py-0.5 rounded-full bg-goldWarm text-tealDeep text-[11px] font-extrabold uppercase tracking-wide shrink-0">Stop 1/7</span>
+            <span id="stop-name" class="text-sm font-bold text-goldSoft truncate">Port of Spain</span>
+          </div>
+          <div class="flex items-center gap-1.5 bg-white/10 px-3 py-1 rounded-full border border-white/15 shrink-0">
+            <span class="text-[11px] text-white/75">Score</span>
+            <span id="running-score" class="text-sm font-extrabold text-goldWarm">0</span>
+          </div>
+        </div>
+
+        <!-- Inline SVG Trinidad & Tobago Travel Map -->
+        <div class="w-full rounded-2xl overflow-hidden bg-gradient-to-br from-[#0F5266] via-[#0B3F4F] to-[#0A333F] border border-white/10 relative">
+          <svg id="tt-map" viewBox="0 0 600 220" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg" aria-label="Trinidad and Tobago Travel Map">
+            <defs>
+              <linearGradient id="islandGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2E8B57" />
+                <stop offset="55%" stop-color="#1E6B47" />
+                <stop offset="100%" stop-color="#144E34" />
+              </linearGradient>
+              <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#041920" flood-opacity="0.55" />
+              </filter>
+            </defs>
+
+            <!-- Subtle sea wave lines -->
+            <path d="M20 45 Q55 38 90 45 T160 45" stroke="rgba(255,255,255,0.08)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M410 175 Q445 168 480 175 T550 175" stroke="rgba(255,255,255,0.08)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M35 185 Q70 178 105 185" stroke="rgba(255,255,255,0.07)" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+            <!-- Tobago Silhouette -->
+            <g filter="url(#softShadow)">
+              <path d="M495 52 C510 38 542 30 560 36 C569 40 565 54 548 64 C528 75 504 74 494 64 C490 60 490 56 495 52Z" fill="url(#islandGrad)" stroke="#3CA36D" stroke-width="1.5"/>
+              <text x="528" y="84" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-size="9" font-weight="700" letter-spacing="1">TOBAGO</text>
+            </g>
+
+            <!-- Trinidad Silhouette -->
+            <g filter="url(#softShadow)">
+              <path d="M48 66
+                       L92 60 L155 55 L230 52 L315 54 L390 58 L442 66
+                       C452 72 448 92 436 108
+                       C424 128 426 150 434 166
+                       C420 182 375 190 315 188
+                       L210 188 L120 184 L55 192
+                       C38 190 36 176 52 168
+                       C72 158 88 144 92 128
+                       C96 112 78 100 62 94
+                       C48 88 38 74 48 66Z"
+                    fill="url(#islandGrad)" stroke="#48B37B" stroke-width="1.8"/>
+              <path d="M115 66 Q165 59 225 65 T365 66" stroke="rgba(255,255,255,0.12)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- Travel Route Trail -->
+            <path id="route-base" d="" fill="none" stroke="rgba(255,226,122,0.32)" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path id="route-progress" d="" fill="none" stroke="#F5B700" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- Stop Pins & Labels -->
+            <g id="map-pins"></g>
+
+            <!-- Animated Kiskadee Bird Traveler -->
+            <g id="traveler-group" transform="translate(108, 92)">
+              <g class="kiskadee-bob" transform="translate(-18, -28)">
+                <circle cx="18" cy="18" r="14" fill="#FFE27A" stroke="#0B3A2C" stroke-width="2.2"/>
+                <g transform="translate(4, 4) scale(0.7)">
+                  <path d="M9 26C10 17 17 11 25 11C28 11 30 13 31 15L36 16.5L31 18.5C30 24 24 29 16 29L8 32L9 26Z" fill="#0B3A2C"/>
+                  <path d="M13 24C14 19 19 15 25 15C27 15 28.5 16 29.5 17.5C28.5 22 23.5 26 17 26H13V24Z" fill="#F5B700"/>
+                  <path d="M14 14C17 10.5 22 9.5 26 10.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+                  <circle cx="26.5" cy="14.5" r="1.7" fill="#FFFFFF"/>
+                  <circle cx="27" cy="14.5" r="0.9" fill="#0B3A2C"/>
+                  <path d="M31 15L37 16.3L31 18Z" fill="#D97706"/>
+                </g>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Timer progress bar inside map card -->
+        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mt-3">
+          <div id="timer-bar" class="h-full bg-emerald-400 transition-all duration-300 ease-linear" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="bg-sandBg rounded-3xl shadow-2xl overflow-hidden border border-white/40 animate-fade-up">
+        <div class="h-2 w-full bg-gradient-to-r from-coralRed via-goldWarm to-tealLight"></div>
+        <div class="p-5 sm:p-8">
+          <div class="flex items-center justify-between mb-3">
+            <span id="q-category" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tealDeep text-goldSoft text-xs font-bold uppercase tracking-wider">Category</span>
+            <button type="button" onclick="toggleHint()" class="text-xs font-semibold text-tealMid hover:text-tealDeep underline underline-offset-2">
+              Need a hint?
+            </button>
+          </div>
+
+          <h2 id="q-prompt" class="font-display text-2xl sm:text-3xl font-bold text-tealDeep leading-snug mb-2">
+            Prompt goes here...
+          </h2>
+
+          <p id="q-hint" class="hidden text-xs sm:text-sm text-amber-900 bg-amber-100/80 border border-amber-200 rounded-xl px-3.5 py-2 mb-4"></p>
+
+          <!-- Answer Form -->
+          <form id="answer-form" onsubmit="submitAnswer(event)" class="mt-5">
+            <label for="answer-input" class="sr-only">Your answer</label>
+            <div id="input-row" class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="answer-input"
+                type="text"
+                autocomplete="off"
+                autocapitalize="words"
+                placeholder="Type a rare valid T&T answer..."
+                class="flex-1 px-4 py-3.5 rounded-2xl bg-white border-2 border-slate-200 focus:border-tealLight focus:ring-4 focus:ring-tealLight/15 outline-none text-base font-medium text-slate-800 placeholder:text-slate-400 transition"
+              />
+              <button
+                id="submit-btn"
+                type="submit"
+                class="px-6 py-3.5 rounded-2xl bg-tealDeep hover:bg-tealMid text-white font-display font-bold text-base shadow-md active:scale-[0.98] transition whitespace-nowrap"
+              >
+                Lock In
+              </button>
+            </div>
+            <!-- Inline error (never advances on wrong answer) -->
+            <div id="error-box" class="hidden mt-3 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-coralRed text-sm font-medium flex items-center gap-2">
+              <span>⚠️</span>
+              <span id="error-text">Not in our list — try another Trinidad &amp; Tobago answer!</span>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500">
+              <span>Minor typos are forgiven automatically.</span>
+              <span class="text-tealMid font-medium">Valid answers only — keep trying!</span>
+            </div>
+          </form>
+
+          <!-- Reveal Panel -->
+          <div id="reveal-panel" class="hidden mt-5 pt-5 border-t border-slate-200 animate-pop">
+            <div id="reveal-badge-card" class="rounded-2xl p-4 sm:p-5 border-2 flex items-center gap-4 mb-4">
+              <div id="reveal-icon" class="w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm shrink-0 bg-white p-1.5 border border-black/5"></div>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="reveal-tier-name" class="font-display font-bold text-xl leading-tight"></span>
+                  <span id="reveal-points-pill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wide"></span>
+                </div>
+                <p id="reveal-feedback" class="text-sm mt-1 leading-snug"></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+              <div class="bg-white rounded-2xl p-3.5 border border-slate-200">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Most Common (1 pt)</p>
+                <p id="reveal-common" class="text-sm font-semibold text-slate-800"></p>
+              </div>
+              <div class="bg-rose-50/70 rounded-2xl p-3.5 border border-rose-200/80">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-coralRed mb-1">Rare Gems (6 pts)</p>
+                <p id="reveal-rare" class="text-sm font-semibold text-tealDeep"></p>
+              </div>
+            </div>
+
+            <button
+              id="next-btn"
+              onclick="nextQuestion()"
+              class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-coralRed to-coralSoft hover:from-red-600 hover:to-coralRed text-white font-display font-bold text-base shadow-lg shadow-coralRed/25 active:scale-[0.98] transition"
+            >
+              Fly to Next Stop →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SUMMARY SCREEN ==================== -->
+    <section id="screen-summary" class="hidden animate-fade-up">
+      <div class="bg-sandBg rounded-3xl shadow-2xl overflow-hidden border border-white/40">
+        <div class="h-2.5 w-full bg-gradient-to-r from-coralRed via-goldWarm to-tealLight"></div>
+        <div class="p-6 sm:p-8">
+          <div class="text-center mb-6">
+            <p id="summary-heading" class="text-xs font-bold uppercase tracking-widest text-tealMid mb-2">Journey Complete!</p>
+            <div class="inline-flex items-baseline justify-center gap-1.5 mb-1">
+              <span id="final-score" class="font-display text-6xl font-bold text-tealDeep">0</span>
+              <span class="text-xl font-bold text-slate-400">/ 42</span>
+            </div>
+            <p id="final-time-note" class="text-xs font-semibold text-tealMid mb-4"></p>
+
+            <div id="final-rank-card" class="inline-flex items-center gap-3.5 px-5 py-3 rounded-2xl border-2 shadow-sm bg-white">
+              <div id="final-rank-svg" class="w-12 h-12 shrink-0"></div>
+              <div class="text-left">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Overall T&amp;T Rank</p>
+                <p id="final-rank-name" class="font-display text-xl font-bold leading-tight"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Per-Question Breakdown with Better / Rarer Suggestions -->
+          <div class="mb-6">
+            <div class="flex items-center justify-between px-1 mb-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Stop-by-Stop Breakdown &amp; Better Answers</h3>
+              <span class="text-[11px] font-semibold text-tealMid">7 Stops</span>
+            </div>
+            <div id="summary-breakdown" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button onclick="copyWhatsAppShare()" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#1fb858] text-white font-display font-bold text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 active:scale-[0.98] transition">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.31-1.94 1.39-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.94.92.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/>
+              </svg>
+              Copy WhatsApp Share
+            </button>
+            <button onclick="resetGame()" class="py-3.5 px-6 rounded-2xl bg-tealDeep hover:bg-tealMid text-white font-display font-bold text-base active:scale-[0.98] transition">
+              Play Again
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Scoring Guide Modal -->
+  <div id="rules-modal" class="hidden fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) toggleRulesModal(false)">
+    <div class="bg-sandBg rounded-3xl max-w-md w-full shadow-2xl border border-white/40 overflow-hidden animate-pop">
+      <div class="px-6 py-4 bg-tealDeep text-white flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold">Kiskadee Scoring Guide</h3>
+        <button onclick="toggleRulesModal(false)" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white font-bold">✕</button>
+      </div>
+      <div class="p-5">
+        <p class="text-sm text-slate-600 mb-4">
+          Each stop is scored from <strong>1 to 6 points</strong>. The rarer your valid answer, the <strong>higher</strong> your score! You have <strong>2 minutes</strong> total.
+        </p>
+        <div id="modal-tier-list" class="space-y-2 mb-4"></div>
+        <p class="text-xs text-slate-500 bg-slate-100 rounded-xl p-3">
+          <strong>Tip:</strong> Wrong or unrecognized answers aren't accepted—you'll be prompted to try again until you lock in a valid T&amp;T answer. Max score is <strong>42/42</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="w-full max-w-2xl mx-auto px-4 pb-6 text-center text-xs text-white/50">
+    Built for Trinidad &amp; Tobago trivia lovers 🇹🇹 • Independent original game
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. CUSTOM INLINE SVG ARTWORK (Mascot + 6 Detailed Wildlife Icons)
+    // =========================================================================
+    const KISKADEE_SVG = `
+      <svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="30" cy="40" rx="18" ry="13" fill="#8B5A2B"/>
+        <path d="M12 43L2 48L10 38Z" fill="#5C3A1A"/>
+        <path d="M17 42C20 51 36 53 45 41C47 36 46 31 43 29C36 33 24 37 17 42Z" fill="#F5B700"/>
+        <ellipse cx="36" cy="24" rx="11" ry="9.5" fill="#1E293B"/>
+        <path d="M27 21C32 16 40 16 45 20" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path d="M27 26C31 28.5 39 28.5 44 26" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <circle cx="38" cy="22.5" r="2.2" fill="#FFFFFF"/>
+        <circle cx="38.5" cy="22.5" r="1.1" fill="#0F172A"/>
+        <path d="M46 21L58 24L46 27Z" fill="#D97706"/>
+        <path d="M26 51V57M34 51V57" stroke="#78350F" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`;
+
+    const ANIMAL_SVGS = {
+      6: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="30" fill="#FFE4E6"/>
+            <path d="M28 42L24 55M36 42L38 55" stroke="#9F1239" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="31" cy="34" rx="15" ry="10" fill="#E11D48"/>
+            <path d="M18 32C22 25 32 25 38 30C33 34 25 35 18 32Z" fill="#FB7185"/>
+            <path d="M16 34L12 37L17 39Z" fill="#1E293B"/>
+            <path d="M38 30C44 26 44 17 39 14" stroke="#E11D48" stroke-width="6.5" stroke-linecap="round" fill="none"/>
+            <circle cx="39" cy="14" r="5" fill="#E11D48"/>
+            <path d="M43 13C50 13 55 18 57 25C53 20 48 16.5 42.5 16Z" fill="#881337"/>
+            <circle cx="40.5" cy="13.2" r="1.2" fill="#0F172A"/>
+          </svg>`,
+      5: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="30" fill="#FEF3C7"/>
+            <path d="M14 23L17 9L28 18Z" fill="#D97706"/>
+            <path d="M17.5 20L19 12.5L24.5 17.5Z" fill="#78350F"/>
+            <path d="M50 23L47 9L36 18Z" fill="#D97706"/>
+            <path d="M46.5 20L45 12.5L39.5 17.5Z" fill="#78350F"/>
+            <ellipse cx="32" cy="34" rx="20" ry="17" fill="#F59E0B"/>
+            <ellipse cx="32" cy="40" rx="10" ry="7.5" fill="#FEF9C3"/>
+            <ellipse cx="22" cy="24" rx="2.6" ry="1.8" fill="#78350F"/>
+            <ellipse cx="42" cy="24" rx="2.6" ry="1.8" fill="#78350F"/>
+            <path d="M29 19V25M35 19V25M32 18V23" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="23.5" cy="32" rx="3.4" ry="3" fill="#065F46"/>
+            <ellipse cx="40.5" cy="32" rx="3.4" ry="3" fill="#065F46"/>
+            <circle cx="24" cy="31.5" r="1.4" fill="#0F172A"/>
+            <circle cx="41" cy="31.5" r="1.4" fill="#0F172A"/>
+            <circle cx="23" cy="30.6" r="0.8" fill="#FFFFFF"/>
+            <circle cx="40" cy="30.6" r="0.8" fill="#FFFFFF"/>
+            <path d="M29 37.5L35 37.5L32 41Z" fill="#9D174D"/>
+            <path d="M27 42C29 44.5 32 43 32 41C32 43 35 44.5 37 42" stroke="#78350F" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <path d="M12 37L21 38M12 41L21 40M52 37L43 38M52 41L43 40" stroke="#78350F" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>`,
+      4: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="30" fill="#D1FAE5"/>
+            <path d="M14 40L6 45L10 47L17 43Z" fill="#78716C"/>
+            <rect x="20" y="42" width="5" height="9" rx="2.5" fill="#57534E"/>
+            <rect x="35" y="42" width="5" height="9" rx="2.5" fill="#57534E"/>
+            <path d="M14 42C14 26 24 20 35 20C44 20 48 28 48 42Z" fill="#78716C"/>
+            <path d="M24 22C23 29 23 36 24 42M30 20C29 28 29 36 30 42M36 20C35 28 35 36 36 42" stroke="#D6D3D1" stroke-width="2.6" fill="none"/>
+            <path d="M14 42H48" stroke="#44403C" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M44 33L58 39L45 43Z" fill="#A8A29E"/>
+            <ellipse cx="45" cy="28" rx="2.2" ry="5" transform="rotate(-18 45 28)" fill="#78716C"/>
+            <ellipse cx="48" cy="29" rx="2.2" ry="5" transform="rotate(6 48 29)" fill="#A8A29E"/>
+            <circle cx="48.5" cy="37" r="1.4" fill="#1C1917"/>
+          </svg>`,
+      3: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="30" fill="#FFEDD5"/>
+            <circle cx="13" cy="30" r="6" fill="#9A3412"/>
+            <circle cx="51" cy="30" r="6" fill="#9A3412"/>
+            <path d="M16 32C16 17 24 12 32 12C40 12 48 17 48 32C48 45 42 53 32 54C22 53 16 45 16 32Z" fill="#B45309"/>
+            <ellipse cx="32" cy="31" rx="13" ry="12" fill="#451A03"/>
+            <circle cx="26.5" cy="27.5" r="2.6" fill="#FFFFFF"/>
+            <circle cx="37.5" cy="27.5" r="2.6" fill="#FFFFFF"/>
+            <circle cx="27" cy="27.5" r="1.3" fill="#0F172A"/>
+            <circle cx="38" cy="27.5" r="1.3" fill="#0F172A"/>
+            <ellipse cx="32" cy="39" rx="5.5" ry="6.2" fill="#991B1B" stroke="#78350F" stroke-width="1.5"/>
+            <ellipse cx="32" cy="42.5" rx="3.2" ry="1.8" fill="#FCA5A5"/>
+          </svg>`,
+      2: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="30" fill="#ECFCCB"/>
+            <path d="M16 29L18 22L22 27L25 19L29 25L33 17L37 24L40 19L42 26" fill="#16A34A"/>
+            <path d="M8 46C15 47 22 44 26 40L44 37C42 46 30 52 14 50Z" fill="#15803D"/>
+            <path d="M18 35C22 28 32 25 41 26L53 31C55 34 52 39 46 40L24 41C18 40 16 38 18 35Z" fill="#22C55E"/>
+            <path d="M40 38C41 44 45 48 48 45C49 42 47 39 45 38Z" fill="#4ADE80"/>
+            <circle cx="43.5" cy="31" r="2.8" fill="#FEF08A"/>
+            <circle cx="44" cy="31" r="1.4" fill="#0F172A"/>
+            <path d="M46 35.5Q50 36 53 34" stroke="#14532D" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+            <path d="M24 30L22 39M30 28L28 39M36 28L34 39" stroke="#14532D" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+          </svg>`,
+      1: `<svg viewBox="0 0 64 64" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="30" fill="#E2E8F0"/>
+            <path d="M32 30C24 22 14 20 6 24C10 29 10 35 8 40C13 38 18 39 20 44C23 39 27 38 30 41Z" fill="#334155"/>
+            <path d="M32 30C40 22 50 20 58 24C54 29 54 35 56 40C51 38 46 39 44 44C41 39 37 38 34 41Z" fill="#334155"/>
+            <path d="M24 25L22 14L30 22Z" fill="#1E293B"/>
+            <path d="M40 25L42 14L34 22Z" fill="#1E293B"/>
+            <ellipse cx="32" cy="33" rx="9" ry="11" fill="#1E293B"/>
+            <circle cx="28.5" cy="29" r="1.8" fill="#FDE047"/>
+            <circle cx="35.5" cy="29" r="1.8" fill="#FDE047"/>
+            <path d="M29 34L30 36.5L31.5 34.5L32.5 34.5L34 36.5L35 34" fill="#FFFFFF"/>
+          </svg>`
+    };
+
+    // =========================================================================
+    // 2. ANIMAL TIERS (6 = Rarest/Best, 1 = Most Common)
+    // =========================================================================
+    const TIERS = {
+      6: { score: 6, name: "Scarlet Ibis", label: "Rarest Gem", emoji: "🦩", bg: "bg-rose-50", border: "border-coralRed", text: "text-coralRed", pill: "bg-coralRed text-white", desc: "Flawless rarity! Only true connoisseurs spot this one." },
+      5: { score: 5, name: "Ocelot", label: "Elusive", emoji: "🐆", bg: "bg-amber-50", border: "border-amber-500", text: "text-amber-700", pill: "bg-amber-500 text-white", desc: "Stealthy and sharp—hard for most players to find." },
+      4: { score: 4, name: "Tattoo", label: "Armadillo", emoji: "🛡️", bg: "bg-emerald-50", border: "border-tealLight", text: "text-tealDeep", pill: "bg-tealLight text-white", desc: "Solid underground pick! Well rarer than the obvious answers." },
+      3: { score: 3, name: "Howler Monkey", label: "Familiar", emoji: "🐒", bg: "bg-orange-50", border: "border-orange-400", text: "text-orange-700", pill: "bg-orange-500 text-white", desc: "You know your stuff, though plenty of people say this too." },
+      2: { score: 2, name: "Green Iguana", label: "Common", emoji: "🦎", bg: "bg-lime-50", border: "border-lime-600", text: "text-lime-800", pill: "bg-lime-600 text-white", desc: "Valid answer, but pretty easy to spot in the backyard." },
+      1: { score: 1, name: "Bat", label: "Most Common", emoji: "🦇", bg: "bg-slate-100", border: "border-slate-400", text: "text-slate-700", pill: "bg-slate-700 text-white", desc: "Everywhere at night—super popular answer! Aim rarer next time." }
+    };
+
+    const MAP_STOPS = [
+      { id: 1, name: "Port of Spain", x: 108, y: 92, labelDy: -16 },
+      { id: 2, name: "Maracas Bay", x: 178, y: 68, labelDy: -14 },
+      { id: 3, name: "Caroni Swamp", x: 196, y: 122, labelDy: 22 },
+      { id: 4, name: "Chaguanas", x: 266, y: 132, labelDy: 22 },
+      { id: 5, name: "Pitch Lake", x: 148, y: 168, labelDy: 20 },
+      { id: 6, name: "San Fernando", x: 334, y: 160, labelDy: 22 },
+      { id: 7, name: "Toco Lighthouse", x: 416, y: 74, labelDy: -14 }
+    ];
+
+    // =========================================================================
+    // 3. 7-QUESTION DATASET
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: "towns",
+        stop: MAP_STOPS[0],
+        category: "Geography",
+        prompt: "Name a town, village, or district in Trinidad",
+        hint: "Think beyond Port of Spain, San Fernando, and Chaguanas—try the north coast or deep south.",
+        answers: [
+          { name: "Port of Spain", aliases: ["pos", "port-of-spain"], score: 1 },
+          { name: "San Fernando", aliases: ["sando", "south"], score: 1 },
+          { name: "Chaguanas", aliases: ["chag"], score: 1 },
+          { name: "Arima", aliases: [], score: 2 },
+          { name: "Point Fortin", aliases: ["pt fortin"], score: 2 },
+          { name: "Tunapuna", aliases: [], score: 2 },
+          { name: "Couva", aliases: [], score: 3 },
+          { name: "Princes Town", aliases: ["prince town"], score: 3 },
+          { name: "Sangre Grande", aliases: ["grande"], score: 3 },
+          { name: "Siparia", aliases: [], score: 3 },
+          { name: "Mayaro", aliases: [], score: 3 },
+          { name: "Rio Claro", aliases: [], score: 4 },
+          { name: "Toco", aliases: [], score: 4 },
+          { name: "La Brea", aliases: [], score: 4 },
+          { name: "Cedros", aliases: [], score: 5 },
+          { name: "Blanchisseuse", aliases: ["blanchi"], score: 5 },
+          { name: "Moruga", aliases: [], score: 5 },
+          { name: "Matelot", aliases: [], score: 6 },
+          { name: "Icacos", aliases: [], score: 6 },
+          { name: "Brasso Seco", aliases: ["brasso"], score: 6 },
+          { name: "Guayaguayare", aliases: ["guaya"], score: 6 },
+          { name: "Biche", aliases: [], score: 6 }
+        ]
+      },
+      {
+        id: "beaches",
+        stop: MAP_STOPS[1],
+        category: "Coastline",
+        prompt: "Name a beach or bay in Trinidad or Tobago",
+        hint: "Skip Maracas and Pigeon Point for a tiny hidden bay on either island.",
+        answers: [
+          { name: "Maracas Beach", aliases: ["maracas", "maracas bay"], score: 1 },
+          { name: "Pigeon Point", aliases: ["pigeon point beach", "pigeon"], score: 1 },
+          { name: "Las Cuevas", aliases: ["las cuevas beach", "las cuevas bay"], score: 2 },
+          { name: "Store Bay", aliases: [], score: 2 },
+          { name: "Mayaro Beach", aliases: ["mayaro"], score: 2 },
+          { name: "Manzanilla", aliases: ["manzanilla beach"], score: 3 },
+          { name: "Chaguaramas", aliases: ["williams bay"], score: 3 },
+          { name: "Tyrico Bay", aliases: ["tyrico"], score: 3 },
+          { name: "Englishman's Bay", aliases: ["englishmans bay", "englishman bay"], score: 4 },
+          { name: "Castara Bay", aliases: ["castara"], score: 4 },
+          { name: "Blanchisseuse Beach", aliases: ["blanchisseuse", "blanchisseuse bay"], score: 4 },
+          { name: "Vessigny Beach", aliases: ["vessigny"], score: 4 },
+          { name: "Salybia", aliases: ["salybia beach"], score: 5 },
+          { name: "Grande Riviere", aliases: ["grande riviere beach"], score: 5 },
+          { name: "Matura Beach", aliases: ["matura"], score: 5 },
+          { name: "Balandra Bay", aliases: ["balandra"], score: 5 },
+          { name: "No Man's Land", aliases: ["no mans land"], score: 5 },
+          { name: "Parlatuvier Bay", aliases: ["parlatuvier"], score: 6 },
+          { name: "Bloody Bay", aliases: [], score: 6 },
+          { name: "Damien Bay", aliases: ["damien"], score: 6 },
+          { name: "Quinam Bay", aliases: ["quinam"], score: 6 },
+          { name: "Cyril's Bay", aliases: ["cyrils bay"], score: 6 },
+          { name: "Columbus Bay", aliases: [], score: 6 }
+        ]
+      },
+      {
+        id: "food",
+        stop: MAP_STOPS[2],
+        category: "Food & Snacks",
+        prompt: "Name a local Trinidad & Tobago dish, snack, or street food",
+        hint: "Doubles and Roti are bats! Go for a village classic, sweet, or Tobago specialty.",
+        answers: [
+          { name: "Doubles", aliases: [], score: 1 },
+          { name: "Roti", aliases: ["buss up shut", "dhalpuri", "paratha"], score: 1 },
+          { name: "Bake and Shark", aliases: ["bake & shark", "shark and bake"], score: 1 },
+          { name: "Pelau", aliases: [], score: 2 },
+          { name: "Callaloo", aliases: ["calaloo"], score: 2 },
+          { name: "Pholourie", aliases: ["pholouri"], score: 2 },
+          { name: "Curry Crab and Dumpling", aliases: ["crab and dumpling"], score: 3 },
+          { name: "Aloo Pie", aliases: ["alu pie"], score: 3 },
+          { name: "Saheena", aliases: [], score: 3 },
+          { name: "Corn Soup", aliases: [], score: 3 },
+          { name: "Oildown", aliases: ["oil down"], score: 4 },
+          { name: "Pastelle", aliases: ["pastelles"], score: 4 },
+          { name: "Kurma", aliases: ["khurma"], score: 4 },
+          { name: "Sugar Cake", aliases: [], score: 4 },
+          { name: "Tamarind Ball", aliases: ["tambrin ball", "tamarind balls"], score: 4 },
+          { name: "Geera Pork", aliases: ["geera chicken"], score: 5 },
+          { name: "Kachori", aliases: [], score: 5 },
+          { name: "Red Mango", aliases: [], score: 5 },
+          { name: "Toolum", aliases: [], score: 5 },
+          { name: "Bene Ball", aliases: ["benne ball", "bennie ball"], score: 5 },
+          { name: "Paime", aliases: [], score: 6 },
+          { name: "Hops Bread", aliases: ["hops"], score: 6 },
+          { name: "Accra", aliases: ["accras"], score: 6 },
+          { name: "Sancoche", aliases: ["sancocho"], score: 6 },
+          { name: "Cascadura", aliases: ["cascadoux"], score: 6 },
+          { name: "Paw Paw Ball", aliases: [], score: 6 }
+        ]
+      },
+      {
+        id: "music",
+        stop: MAP_STOPS[3],
+        category: "Music Icons",
+        prompt: "Name a Soca, Calypso, or Chutney artist from T&T",
+        hint: "Think beyond Machel Montano—legends of calypso, rapso, or chutney.",
+        answers: [
+          { name: "Machel Montano", aliases: ["machel", "hd"], score: 1 },
+          { name: "Kes", aliases: ["kes the band", "kess"], score: 1 },
+          { name: "Bunji Garlin", aliases: ["bunji"], score: 2 },
+          { name: "Destra", aliases: ["destra garcia"], score: 2 },
+          { name: "Calypso Rose", aliases: [], score: 2 },
+          { name: "Mighty Sparrow", aliases: ["sparrow"], score: 2 },
+          { name: "Patrice Roberts", aliases: ["patrice"], score: 3 },
+          { name: "Fay-Ann Lyons", aliases: ["fay ann", "fayann"], score: 3 },
+          { name: "Superblue", aliases: ["super blue", "blue boy"], score: 3 },
+          { name: "Lord Kitchener", aliases: ["kitchener", "kitch"], score: 3 },
+          { name: "Nailah Blackman", aliases: ["nailah"], score: 3 },
+          { name: "Nadia Batson", aliases: ["nadia"], score: 4 },
+          { name: "Iwer George", aliases: ["iwer"], score: 4 },
+          { name: "David Rudder", aliases: ["rudder"], score: 4 },
+          { name: "Shurwayne Winchester", aliases: ["shurwayne"], score: 4 },
+          { name: "Voice", aliases: ["aaron st louis"], score: 4 },
+          { name: "Sundar Popo", aliases: ["sundar"], score: 5 },
+          { name: "Rikki Jai", aliases: ["ricky jai"], score: 5 },
+          { name: "Chalkdust", aliases: ["hollis liverpool"], score: 5 },
+          { name: "Denyse Plummer", aliases: ["denyse"], score: 5 },
+          { name: "Black Stalin", aliases: ["stalin"], score: 5 },
+          { name: "Brother Resistance", aliases: ["resistance"], score: 6 },
+          { name: "Roaring Lion", aliases: [], score: 6 },
+          { name: "Lord Melody", aliases: ["melody"], score: 6 },
+          { name: "Ras Shorty I", aliases: ["lord shorty", "shorty"], score: 6 },
+          { name: "Shadow", aliases: ["mighty shadow", "winston bailey"], score: 6 }
+        ]
+      },
+      {
+        id: "water",
+        stop: MAP_STOPS[4],
+        category: "Rivers & Falls",
+        prompt: "Name a river, waterfall, or swamp in Trinidad & Tobago",
+        hint: "Everyone says Caroni Swamp or Maracas Falls—dig into the Northern Range or Tobago's rainforest.",
+        answers: [
+          { name: "Caroni Swamp", aliases: ["caroni", "caroni river"], score: 1 },
+          { name: "Maracas Falls", aliases: ["maracas waterfall"], score: 2 },
+          { name: "Argyle Falls", aliases: ["argyle waterfall"], score: 3 },
+          { name: "Caura River", aliases: ["caura"], score: 3 },
+          { name: "Nariva Swamp", aliases: ["nariva"], score: 4 },
+          { name: "Blue Basin", aliases: ["blue basin falls"], score: 4 },
+          { name: "Turure Water Steps", aliases: ["turure"], score: 4 },
+          { name: "Matura River", aliases: ["matura"], score: 4 },
+          { name: "Ortoire River", aliases: ["ortoire"], score: 5 },
+          { name: "Avocat Falls", aliases: ["avocat waterfall"], score: 5 },
+          { name: "Rio Seco", aliases: ["rio seco waterfall"], score: 5 },
+          { name: "Marianne River", aliases: ["marianne"], score: 5 },
+          { name: "Paria Waterfall", aliases: ["paria falls"], score: 6 },
+          { name: "Edith Falls", aliases: [], score: 6 },
+          { name: "Rincon Falls", aliases: ["rincon waterfall"], score: 6 },
+          { name: "Covigne Gorge", aliases: ["covigne"], score: 6 },
+          { name: "Saut d'Eau", aliases: ["saut deau"], score: 6 },
+          { name: "Guanapo River", aliases: ["guanapo gorge"], score: 6 }
+        ]
+      },
+      {
+        id: "landmarks",
+        stop: MAP_STOPS[5],
+        category: "Landmarks & Parks",
+        prompt: "Name a Trinidad & Tobago landmark, park, or attraction",
+        hint: "Skip Queen's Park Savannah and Pitch Lake—try forts, lighthouses, temples, or caves.",
+        answers: [
+          { name: "Pitch Lake", aliases: ["la brea pitch lake"], score: 1 },
+          { name: "Queen's Park Savannah", aliases: ["savannah", "queens park savannah", "qps"], score: 1 },
+          { name: "Emperor Valley Zoo", aliases: ["zoo"], score: 2 },
+          { name: "Magnificent Seven", aliases: ["mag seven"], score: 2 },
+          { name: "Nylon Pool", aliases: [], score: 3 },
+          { name: "Buccoo Reef", aliases: ["buccoo"], score: 3 },
+          { name: "San Fernando Hill", aliases: ["naparima hill"], score: 3 },
+          { name: "Temple in the Sea", aliases: ["waterloo temple"], score: 4 },
+          { name: "Fort King George", aliases: [], score: 4 },
+          { name: "Fort George", aliases: [], score: 4 },
+          { name: "Hanuman Murti", aliases: ["dattatreya temple"], score: 4 },
+          { name: "Toco Lighthouse", aliases: ["galera point"], score: 5 },
+          { name: "Asa Wright Nature Centre", aliases: ["asa wright"], score: 5 },
+          { name: "Main Ridge Forest Reserve", aliases: ["main ridge"], score: 5 },
+          { name: "Yerette", aliases: ["yerette hummingbird sanctuary"], score: 5 },
+          { name: "Gasparee Caves", aliases: [], score: 6 },
+          { name: "Tamana Caves", aliases: ["tamana bat cave"], score: 6 },
+          { name: "Knolly's Tunnel", aliases: ["knollys tunnel"], score: 6 },
+          { name: "Devil's Woodyard", aliases: ["devils woodyard"], score: 6 },
+          { name: "Nelson Island", aliases: [], score: 6 },
+          { name: "Lopinot Historical Complex", aliases: ["lopinot"], score: 6 }
+        ]
+      },
+      {
+        id: "wildlife",
+        stop: MAP_STOPS[6],
+        category: "Wildlife & Birds",
+        prompt: "Name a wild animal or bird found in Trinidad & Tobago",
+        hint: "Scarlet Ibis and Cocrico are well-known here! Dig for forest critters or rare endemic birds.",
+        answers: [
+          { name: "Scarlet Ibis", aliases: ["ibis"], score: 1 },
+          { name: "Cocrico", aliases: [], score: 1 },
+          { name: "Bat", aliases: ["bats"], score: 1 },
+          { name: "Green Iguana", aliases: ["iguana"], score: 2 },
+          { name: "Leatherback Turtle", aliases: ["leatherback", "turtle"], score: 2 },
+          { name: "Kiskadee", aliases: ["great kiskadee"], score: 2 },
+          { name: "Howler Monkey", aliases: ["red howler", "monkey"], score: 3 },
+          { name: "Agouti", aliases: [], score: 3 },
+          { name: "Crapaud", aliases: ["cane toad", "frog"], score: 3 },
+          { name: "Manicou", aliases: ["opossum"], score: 4 },
+          { name: "Tattoo", aliases: ["armadillo", "nine-banded armadillo"], score: 4 },
+          { name: "Lappe", aliases: ["paca"], score: 4 },
+          { name: "Hummingbird", aliases: ["tufted coquette", "ruby topaz"], score: 4 },
+          { name: "Ocelot", aliases: [], score: 5 },
+          { name: "Bananaquit", aliases: ["sucrier"], score: 5 },
+          { name: "Wood Slave", aliases: ["gecko", "house gecko"], score: 5 },
+          { name: "Caiman", aliases: ["alligator"], score: 5 },
+          { name: "Pawi", aliases: ["trinidad piping guan", "piping guan"], score: 6 },
+          { name: "Oilbird", aliases: ["guacharo", "diablotin"], score: 6 },
+          { name: "Quenk", aliases: ["collared peccary", "peccary"], score: 6 },
+          { name: "Mapepire", aliases: ["fer de lance", "mapepire balsain"], score: 6 },
+          { name: "Matte", aliases: ["tegu", "zandolie"], score: 6 },
+          { name: "Silky Anteater", aliases: ["anteater"], score: 6 }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. GAME & TIMER STATE
+    // =========================================================================
+    const TOTAL_TIME_SECONDS = 120;
+    let currentIndex = 0;
+    let totalScore = 0;
+    let history = [];
+    let awaitingNext = false;
+    let timeLeft = TOTAL_TIME_SECONDS;
+    let timerInterval = null;
+    let timedOut = false;
+
+    // =========================================================================
+    // 5. TIMER FUNCTIONS
+    // =========================================================================
+    function formatTime(secs) {
+      const s = Math.max(0, secs);
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r.toString().padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      const pill = document.getElementById("timer-pill");
+      const text = document.getElementById("timer-text");
+      const bar = document.getElementById("timer-bar");
+      text.textContent = formatTime(timeLeft);
+      bar.style.width = `${(timeLeft / TOTAL_TIME_SECONDS) * 100}%`;
+
+      pill.classList.remove("bg-emerald-600", "bg-amber-500", "bg-coralRed", "timer-urgent");
+      bar.classList.remove("bg-emerald-400", "bg-amber-400", "bg-coralSoft");
+
+      if (timeLeft <= 20) {
+        pill.classList.add("bg-coralRed", "timer-urgent");
+        bar.classList.add("bg-coralSoft");
+      } else if (timeLeft <= 45) {
+        pill.classList.add("bg-amber-500");
+        bar.classList.add("bg-amber-400");
+      } else {
+        pill.classList.add("bg-emerald-600");
+        bar.classList.add("bg-emerald-400");
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      timeLeft = TOTAL_TIME_SECONDS;
+      timedOut = false;
+      const pill = document.getElementById("timer-pill");
+      pill.classList.remove("hidden");
+      pill.classList.add("flex");
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          stopTimer();
+          timedOut = true;
+          showToast("Time's up! Let's see how you did.", "⏱️");
+          showSummary();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function hideTimerPill() {
+      const pill = document.getElementById("timer-pill");
+      pill.classList.add("hidden");
+      pill.classList.remove("flex", "timer-urgent");
+    }
+
+    // =========================================================================
+    // 6. FUZZY MATCHING
+    // =========================================================================
+    function normalizeText(str) {
+      return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function findBestMatch(rawInput, answers) {
+      const input = normalizeText(rawInput);
+      if (!input || input.length < 2) return null;
+      let bestMatch = null, bestDist = Infinity;
+      for (const ans of answers) {
+        for (const cand of [ans.name, ...(ans.aliases || [])]) {
+          const normCand = normalizeText(cand);
+          if (input === normCand) return { answer: ans, distance: 0 };
+          const maxAllowed = normCand.length <= 4 ? 1 : normCand.length <= 8 ? 2 : 3;
+          const dist = levenshtein(input, normCand);
+          if (dist <= maxAllowed && dist < bestDist) {
+            bestDist = dist;
+            bestMatch = { answer: ans, distance: dist };
+          }
+        }
+      }
+      return bestMatch;
+    }
+
+    // =========================================================================
+    // 7. TRAVEL MAP RENDERING & ANIMATION
+    // =========================================================================
+    function buildPathD(points) {
+      return points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x} ${p.y}`).join(" ");
+    }
+
+    function renderMap(activeIdx) {
+      document.getElementById("route-base").setAttribute("d", buildPathD(MAP_STOPS));
+      document.getElementById("route-progress").setAttribute("d", buildPathD(MAP_STOPS.slice(0, activeIdx + 1)));
+
+      document.getElementById("map-pins").innerHTML = MAP_STOPS.map((stop, idx) => {
+        const isDone = idx < history.length;
+        const isActive = idx === activeIdx;
+        const fill = isDone ? "#1F7A59" : isActive ? "#F5B700" : "#0B3A2C";
+        const stroke = isActive ? "#FFFFFF" : "#FFE27A";
+        return `
+          <g>
+            ${isActive ? `<circle class="pin-pulse" cx="${stop.x}" cy="${stop.y}" r="9" fill="#F5B700"/>` : ""}
+            <circle cx="${stop.x}" cy="${stop.y}" r="${isActive ? 6.5 : 5}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+            <text x="${stop.x}" y="${stop.y + stop.labelDy}" text-anchor="middle" fill="${isActive ? '#FFE27A' : 'rgba(255,255,255,0.72)'}" font-size="${isActive ? 10 : 8.5}" font-weight="${isActive ? 800 : 600}">${stop.name}</text>
+          </g>
+        `;
+      }).join("");
+
+      const target = MAP_STOPS[activeIdx];
+      document.getElementById("traveler-group").setAttribute("transform", `translate(${target.x}, ${target.y})`);
+      document.getElementById("stop-badge").textContent = `Stop ${activeIdx + 1}/7`;
+      document.getElementById("stop-name").textContent = target.name;
+    }
+
+    // =========================================================================
+    // 8. UI HELPERS
+    // =========================================================================
+    function renderStaticArtwork() {
+      document.getElementById("header-mascot").innerHTML = KISKADEE_SVG;
+      const ordered = [6, 5, 4, 3, 2, 1].map(k => TIERS[k]);
+
+      document.getElementById("intro-tier-grid").innerHTML = ordered.map(t => `
+        <div class="flex items-center gap-2.5 p-2 rounded-xl border ${t.bg} ${t.border}/40">
+          <div class="w-10 h-10 shrink-0">${ANIMAL_SVGS[t.score]}</div>
+          <div class="min-w-0">
+            <p class="text-xs font-bold ${t.text} leading-tight truncate">${t.score} pt${t.score > 1 ? 's' : ''} • ${t.name}</p>
+            <p class="text-[10px] text-slate-500 truncate">${t.label}</p>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("modal-tier-list").innerHTML = ordered.map(t => `
+        <div class="flex items-center gap-3 p-2.5 rounded-xl border ${t.bg} ${t.border}/40">
+          <div class="w-11 h-11 shrink-0">${ANIMAL_SVGS[t.score]}</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sm ${t.text}">${t.name}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.pill}">${t.score} pt${t.score > 1 ? 's' : ''}</span>
+            </div>
+            <p class="text-xs text-slate-600">${t.desc}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function showScreen(name) {
+      ["intro", "game", "summary"].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.toggle("hidden", s !== name);
+      });
+    }
+
+    function goHome() {
+      stopTimer();
+      hideTimerPill();
+      showScreen("intro");
+    }
+
+    function toggleRulesModal(open) {
+      document.getElementById("rules-modal").classList.toggle("hidden", !open);
+    }
+
+    function showToast(msg, icon = "✅") {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast-icon").textContent = icon;
+      toast.classList.remove("opacity-0", "pointer-events-none");
+      toast.classList.add("opacity-100");
+      setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0", "pointer-events-none");
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 9. GAME FLOW
+    // =========================================================================
+    function startGame() {
+      currentIndex = 0;
+      totalScore = 0;
+      history = [];
+      awaitingNext = false;
+      showScreen("game");
+      startTimer();
+      loadQuestion();
+    }
+
+    function resetGame() {
+      startGame();
+    }
+
+    function loadQuestion() {
+      const q = QUESTIONS[currentIndex];
+      awaitingNext = false;
+
+      document.getElementById("running-score").textContent = totalScore;
+      document.getElementById("q-category").textContent = q.category;
+      document.getElementById("q-prompt").textContent = q.prompt;
+
+      const hintEl = document.getElementById("q-hint");
+      hintEl.textContent = q.hint;
+      hintEl.classList.add("hidden");
+
+      clearInputError();
+      const input = document.getElementById("answer-input");
+      input.value = "";
+      document.getElementById("answer-form").classList.remove("hidden");
+      document.getElementById("reveal-panel").classList.add("hidden");
+
+      renderMap(currentIndex);
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function clearInputError() {
+      const input = document.getElementById("answer-input");
+      input.classList.remove("border-coralRed", "bg-rose-50/60");
+      input.classList.add("border-slate-200", "bg-white");
+      document.getElementById("error-box").classList.add("hidden");
+    }
+
+    function showInputError(message) {
+      const input = document.getElementById("answer-input");
+      const inputRow = document.getElementById("input-row");
+      document.getElementById("error-text").textContent = message;
+      document.getElementById("error-box").classList.remove("hidden");
+      input.classList.remove("border-slate-200", "bg-white");
+      input.classList.add("border-coralRed", "bg-rose-50/60");
+      inputRow.classList.remove("animate-shake");
+      void inputRow.offsetWidth;
+      inputRow.classList.add("animate-shake");
+      input.value = "";
+      input.focus();
+    }
+
+    function toggleHint() {
+      document.getElementById("q-hint").classList.toggle("hidden");
+    }
+
+    function submitAnswer(e) {
+      e.preventDefault();
+      if (awaitingNext || timedOut) return;
+      const raw = document.getElementById("answer-input").value.trim();
+      if (!raw) {
+        showInputError("Type a Trinidad & Tobago answer first!");
+        return;
+      }
+      const q = QUESTIONS[currentIndex];
+      const match = findBestMatch(raw, q.answers);
+      if (!match) {
+        showInputError(`"${raw}" isn't in our list — try another Trinidad & Tobago answer!`);
+        return;
+      }
+
+      clearInputError();
+      const score = match.answer.score;
+      const matchedName = match.answer.name;
+      const tier = TIERS[score];
+      const typoNote = match.distance > 0 ? ` (matched "${matchedName}")` : "";
+
+      totalScore += score;
+      history.push({ question: q, userInput: raw, matchedName, score, tier });
+      awaitingNext = true;
+
+      document.getElementById("running-score").textContent = totalScore;
+      document.getElementById("answer-form").classList.add("hidden");
+
+      const badgeCard = document.getElementById("reveal-badge-card");
+      badgeCard.className = `rounded-2xl p-4 sm:p-5 border-2 flex items-center gap-4 mb-4 ${tier.bg} ${tier.border}`;
+      document.getElementById("reveal-icon").innerHTML = ANIMAL_SVGS[score];
+
+      const tierNameEl = document.getElementById("reveal-tier-name");
+      tierNameEl.textContent = tier.name;
+      tierNameEl.className = `font-display font-bold text-xl leading-tight ${tier.text}`;
+
+      const pillEl = document.getElementById("reveal-points-pill");
+      pillEl.textContent = `+${score} pt${score > 1 ? 's' : ''}`;
+      pillEl.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wide ${tier.pill}`;
+
+      document.getElementById("reveal-feedback").textContent = `You guessed "${matchedName}"${typoNote}. ${tier.desc}`;
+
+      const common = q.answers.filter(a => a.score === 1).slice(0, 2).map(a => a.name).join(", ");
+      const rare = q.answers.filter(a => a.score === 6 && a.name !== matchedName).slice(0, 3).map(a => a.name).join(", ");
+      document.getElementById("reveal-common").textContent = common || "—";
+      document.getElementById("reveal-rare").textContent = rare || "—";
+
+      document.getElementById("next-btn").textContent = currentIndex < QUESTIONS.length - 1 ? "Fly to Next Stop →" : "See Final Results 🎉";
+      document.getElementById("reveal-panel").classList.remove("hidden");
+      renderMap(currentIndex);
+    }
+
+    function nextQuestion() {
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex++;
+        loadQuestion();
+      } else {
+        stopTimer();
+        showSummary();
+      }
+    }
+
+    // =========================================================================
+    // 10. SUMMARY SCREEN WITH "BETTER ANSWERS" & UNANSWERED STOPS
+    // =========================================================================
+    function getOverallRank(score) {
+      if (score >= 37) return TIERS[6];
+      if (score >= 31) return TIERS[5];
+      if (score >= 25) return TIERS[4];
+      if (score >= 19) return TIERS[3];
+      if (score >= 13) return TIERS[2];
+      return TIERS[1];
+    }
+
+    function showSummary() {
+      stopTimer();
+      hideTimerPill();
+      showScreen("summary");
+
+      document.getElementById("summary-heading").textContent = timedOut ? "Time's Up! Journey Ended" : "Journey Complete!";
+      document.getElementById("final-score").textContent = totalScore;
+      document.getElementById("final-time-note").textContent = timedOut
+        ? `Ran out of time (${history.length}/7 stops answered) • Higher is rarer`
+        : `Finished with ${formatTime(timeLeft)} left! • Higher is rarer`;
+
+      const rank = getOverallRank(totalScore);
+      const rankCard = document.getElementById("final-rank-card");
+      rankCard.className = `inline-flex items-center gap-3.5 px-5 py-3 rounded-2xl border-2 shadow-sm ${rank.bg} ${rank.border}`;
+      document.getElementById("final-rank-svg").innerHTML = ANIMAL_SVGS[rank.score];
+      const rankName = document.getElementById("final-rank-name");
+      rankName.textContent = `${rank.name} (${rank.label})`;
+      rankName.className = `font-display text-xl font-bold leading-tight ${rank.text}`;
+
+      document.getElementById("summary-breakdown").innerHTML = QUESTIONS.map((q, i) => {
+        const h = history[i];
+        const sixPtOthers = q.answers.filter(a => a.score === 6 && (!h || a.name !== h.matchedName));
+        const fivePtOthers = q.answers.filter(a => a.score === 5 && (!h || a.name !== h.matchedName));
+        const suggestions = (sixPtOthers.length >= 2 ? sixPtOthers : [...sixPtOthers, ...fivePtOthers]).slice(0, 3);
+        const suggText = suggestions.map(a => `${a.name} (${a.score} pts)`).join(" • ");
+
+        if (!h) {
+          return `
+            <div class="bg-slate-50 rounded-2xl border border-dashed border-slate-300 p-3.5 sm:p-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-11 h-11 rounded-full bg-slate-200 flex items-center justify-center text-slate-500 font-bold shrink-0">⏱️</div>
+                  <div class="min-w-0">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Stop ${i + 1} • ${q.stop.name} (${q.category})</p>
+                    <p class="text-sm font-semibold text-slate-500 italic">Unanswered (Time ran out)</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0 bg-slate-200 text-slate-600">0 pts</span>
+              </div>
+              <div class="mt-2.5 pt-2.5 border-t border-slate-200 text-xs leading-relaxed">
+                <span class="font-bold text-tealMid">Rare picks:</span> <span class="text-slate-700">${suggText}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 shrink-0">${ANIMAL_SVGS[h.score]}</div>
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Stop ${i + 1} • ${q.stop.name} (${q.category})</p>
+                  <p class="text-sm sm:text-base font-bold text-tealDeep truncate">${h.matchedName}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0 ${h.tier.pill}">${h.score} pt${h.score > 1 ? 's' : ''}</span>
+            </div>
+            <div class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs leading-relaxed">
+              ${h.score === 6
+                ? `<span class="font-bold text-coralRed">🦩 Nailed a Scarlet Ibis!</span> <span class="text-slate-600">Another rare gem: <strong>${suggestions[0]?.name || '—'}</strong></span>`
+                : `<span class="font-bold text-tealMid">Better answers:</span> <span class="text-slate-700">${suggText}</span>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function copyWhatsAppShare() {
+      const rank = getOverallRank(totalScore);
+      const rows = QUESTIONS.map((_, i) => {
+        const h = history[i];
+        return h ? `Q${i + 1}: ${h.tier.emoji} ${h.score}` : `Q${i + 1}: ⏱️ 0`;
+      }).join(" | ");
+      const timeLabel = timedOut ? "0:00 left" : `${formatTime(timeLeft)} left`;
+
+      const shareText =
+`Kiskadee #1 — ${totalScore}/42 🇹🇹 (${timeLabel})
+${rank.emoji} ${rank.name} (${rank.label})
+${rows}
+Can you beat my score? Higher is rarer!`;
+
+      const textarea = document.createElement("textarea");
+      textarea.value = shareText;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+
+      try {
+        document.execCommand("copy");
+        showToast("WhatsApp share text copied!", "📋");
+      } catch (err) {
+        showToast("Could not copy automatically.", "⚠️");
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    renderStaticArtwork();
+  </script>
+</body>
+</html>
